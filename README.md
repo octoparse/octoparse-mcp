@@ -1,14 +1,20 @@
 # Octoparse MCP Server
 
-[![Octoparse](https://img.shields.io/badge/Octoparse-Official%20Website-blue?logo=google-chrome)](https://www.octoparse.com/)
-[![Docs](https://img.shields.io/badge/Docs-MCP%20Guide-green)](https://openapi.octoparse.com/octoparse-mcp-guide.html)
-![MCP](https://img.shields.io/badge/MCP-Compatible-purple)
+[![Octoparse](https://img.shields.io/badge/Octoparse-Official%20Website-0055FF?style=flat-square)](https://www.octoparse.com/)
+[![Docs](https://img.shields.io/badge/Docs-MCP%20Guide-00A870?style=flat-square)](https://docs.octoparse.com/en/mcp)
+[![MCP](https://img.shields.io/badge/MCP-17_tools-6E40C9?style=flat-square)](https://docs.octoparse.com/en/mcp)
 
 [English](README.md) | [日本語](README-ja.md)
 
-Octoparse MCP Server connects MCP-compatible AI clients to Octoparse so users can discover scraping templates, create cloud tasks from Octoparse preset templates, manage existing tasks, and export structured data.
+Octoparse MCP Server connects MCP-compatible AI agents and clients to Octoparse Cloud over Streamable HTTP. Agents can search and run 680+ maintained templates in the Template Gallery, build or run custom scrapers in plain language with Cloud Agent (Quick Run and Build & Run), manage existing tasks and recurring schedules, inspect logs and page screenshots, and export structured data.
 
-## Hosted Server
+Using a coding agent (Claude Code, Cursor, Codex, Antigravity, Gemini CLI, VS Code, Windsurf, or OpenClaw)? Install the official Agent Skills for built-in template routing, paid-proxy consent, diagnostics, and guided MCP setup:
+
+```bash
+npx skills add octoparse/agent-skills
+```
+
+## Hosted server
 
 Use the hosted Streamable HTTP endpoint:
 
@@ -16,147 +22,143 @@ Use the hosted Streamable HTTP endpoint:
 https://mcp.octoparse.com
 ```
 
-Configure this as an MCP server endpoint, not as a REST API tool.
+- **Transport:** Streamable HTTP (stateful session management via `Mcp-Session-Id`).
+- **Rate limit:** 300 requests per minute across both OAuth 2.1 and API key authentication.
+- **Data Hub Apps:** Pay-per-use Data Hub Apps run on a separate Data Hub MCP endpoint (`https://mcp-v2.octoparse.com`); see [Data Hub MCP capabilities](https://docs.octoparse.com/en/datahub/mcp-capabilities).
 
 ## Authentication
 
-The hosted server officially supports both OAuth and API key authentication:
+The hosted server supports two official authentication methods:
 
-- OAuth: the default option when the MCP client can open a browser authorization flow.
-- API key: an optional authentication method for clients that can send custom HTTP headers.
+- **OAuth 2.1 (recommended for interactive clients):** Browser-based sign-in supporting RFC 9728 Protected Resource Metadata, Dynamic Client Registration (DCR), PKCE (`S256`), and Client ID Metadata Document (CIMD). No API key required.
+- **API key (recommended for headless, CLI, and automated setups):** Uses the same `op_sk_...` API key as Octoparse API v2, sent in the **`Authorization: Bearer YOUR_API_KEY`** header (not `x-api-key`). Generate keys in the [Octoparse API Keys console](https://www.octoparse.com/console/open-platform/api-keys).
 
-For API key mode, send the key in the `x-api-key` header. Do not place real keys in source control, issue reports, screenshots, or shared logs.
+Keep API keys and OAuth tokens out of Git, logs, screenshots, and public issues.
 
-## Quick Start
+## Quick start
 
-Generic HTTP MCP configuration:
+### Claude Code
+
+```bash
+claude mcp add --transport http octoparse https://mcp.octoparse.com
+```
+
+Run `/mcp` in Claude Code and select **octoparse** to sign in with OAuth 2.1, or pass `--header "Authorization: Bearer YOUR_API_KEY"` for API key authentication.
+
+### Codex
+
+```bash
+codex mcp add octoparse --url https://mcp.octoparse.com
+codex mcp login octoparse
+```
+
+Or pass `--bearer-token-env-var OCTOPARSE_API_KEY` on `codex mcp add`.
+
+### Generic Streamable HTTP JSON config (Cursor, Antigravity, Windsurf, Gemini CLI, Cline)
 
 ```json
 {
   "mcpServers": {
     "octoparse": {
       "type": "http",
-      "url": "https://mcp.octoparse.com"
-    }
-  }
-}
-```
-
-Claude OAuth / default authentication:
-
-```bash
-claude mcp add --transport http octoparse https://mcp.octoparse.com
-```
-
-Claude with API key:
-
-```bash
-claude mcp add --transport http octoparse https://mcp.octoparse.com --header "x-api-key: YOUR_API_KEY"
-```
-
-Codex CLI:
-
-```bash
-codex mcp add octoparse --url https://mcp.octoparse.com
-```
-
-Gemini CLI example configuration:
-
-```json
-{
-  "mcpServers": {
-    "octoparse": {
-      "httpUrl": "https://mcp.octoparse.com",
-      "oauth": {
-        "clientId": "Octoparse",
-        "enabled": true
+      "url": "https://mcp.octoparse.com",
+      "headers": {
+        "Authorization": "Bearer YOUR_API_KEY"
       }
     }
   }
 }
 ```
 
-After adding the server, complete authorization in the browser if your client prompts for OAuth.
+Omit `"headers"` to sign in with OAuth 2.1. VS Code uses `"servers"` instead of `"mcpServers"`.
 
-More client examples are in [Configuration](docs/Configuration.md).
+### Web and mobile apps (ChatGPT, Gemini, Claude, Grok)
 
-## Tools
+Add `https://mcp.octoparse.com` as a custom remote MCP server URL and sign in via OAuth 2.1:
+
+- **ChatGPT:** Plugins, Add, Add custom MCP server
+- **Gemini:** Customize, Connectors, + Custom, Cloud MCP
+- **Claude:** Settings, Connectors, Add Connector
+- **Grok:** Connect Apps (`grok.com/connectors`), Add a custom connector
+
+Full per-client instructions (including OpenClaw, VS Code, Cursor one-click install, and custom Python/TypeScript SDKs) live at [docs.octoparse.com/en/mcp](https://docs.octoparse.com/en/mcp).
+
+## Tools (17 tools on the hosted server)
+
+The hosted server at `https://mcp.octoparse.com` exposes 17 tools across four domains:
+
+### Templates (3 tools)
 
 | Tool | Purpose |
-| --- | --- |
-| `search_templates` | Find Octoparse templates by keyword, template ID, or slug. |
-| `execute_task` | Validate parameters, create a cloud task from an Octoparse preset template, and start extraction. |
-| `export_data` | Export task results as JSON, CSV, Excel, HTML, or XML when data is ready. |
-| `search_tasks` | Search existing tasks in the authenticated account. |
-| `start_or_stop_task` | Start or stop an existing cloud task by task ID. |
-| `redeem_coupon_code` | Redeem a promotion, coupon, or resource code supplied by the user. |
+|---|---|
+| `search_templates` | Semantic search across 680+ maintained templates in the Template Gallery. |
+| `get_template` | Fetch a template's live slug (`templateName`), `inputSchema`, `sourceTree`, `executionMode`, and `pricing`. |
+| `create_template_scraper` | Validate parameters, create a cloud scraper from a template, and start extraction (24-hour idempotency). |
 
-See [Tools](docs/Tools.md) for inputs, examples, and common failure cases.
+### Cloud Agent (5 tools)
 
-## Typical Workflow
+| Tool | Purpose |
+|---|---|
+| `create_agent_scraper` | **Build & Run:** generate a reusable, schedulable Python cloud scraper from a plain-language prompt. |
+| `create_agent_data_task` | **Quick Run:** collect a one-off structured dataset in Octoparse Cloud without saving a reusable scraper. |
+| `send_agent_message` | Answer Cloud Agent prompts, steer collection, feed diagnostic fixes back to an `agent_scraper`, or resume after failure. |
+| `get_agent_progress` | Poll Cloud Agent progress, messages, and completion status with cursor pagination (`after`). |
+| `cancel_agent_run` | Cancel an active Cloud Agent execution and clear queued messages. |
 
-```text
-search_templates -> execute_task -> export_data
-```
+### Tasks and cloud runs (8 tools)
 
-Example user prompt:
+| Tool | Purpose |
+|---|---|
+| `list_tasks` | List all tasks on the account (`template_scraper`, `custom_scraper` from Octoparse Desktop, `agent_scraper`, and `agent_data_task`). |
+| `get_scraper` | Read a scraper's configuration, schedule settings, `timeZoneOffset`, and Python `inputSchema`. |
+| `update_scraper` | Configure `OneTime` or `Recurring` cloud schedules (Standard plan and above), cloud settings, or Python `agent_scraper` inputs. |
+| `start_cloud_run` | Start a cloud run for an existing scraper. |
+| `stop_cloud_run` | Stop an active cloud run. |
+| `list_cloud_runs` | Inspect cloud run history, status, `lotNo`, and saved row counts. |
+| `list_cloud_run_subtasks` | List subtasks and per-subtask status for a cloud run. |
+| `get_cloud_run_diagnostics` | Read subtask execution logs and up to 10 page screenshots to diagnose 0-row or failing runs. |
 
-```text
-Find a cloud-capable Octoparse template for Amazon product listings, run it for wireless earbuds, and export the result as CSV.
-```
+### Data and export (1 tool)
 
-For an existing task, use:
+| Tool | Purpose |
+|---|---|
+| `get_data` | Read paginated rows inline (`offset`, `size`) or generate asynchronous downloadable exports in `Excel`, `CSV`, `JSON`, `XML`, or `HTML`. |
 
-```text
-search_tasks -> export_data
-```
+Full tool reference: [docs.octoparse.com/en/mcp](https://docs.octoparse.com/en/mcp).
 
-Scheduling, notifications, recurring jobs, and external automations are handled by the MCP client or another automation system. The MCP server exposes task and export tools; it does not provide a standalone scheduler.
-
-## Scope
+## Scope and limits
 
 Octoparse MCP Server can:
 
-- Search the Octoparse template library.
-- Create and run cloud-capable tasks from Octoparse preset templates.
-- Validate template parameters before execution.
-- Export collected data when a task has data available.
-- Search, start, stop, monitor, and export existing cloud-supported tasks, including existing cloud-supported custom tasks.
+- Search, inspect live schemas, and run cloud-capable templates from the Template Gallery.
+- Build reusable custom scrapers (`agent_scraper`) or run one-off extraction (`agent_data_task`) in plain language via Cloud Agent.
+- List, schedule (Standard plan and above), start, stop, diagnose, and export existing cloud-capable tasks, including tasks built in Octoparse Desktop.
+- Return inline row previews and async exports in 5 formats (`Excel`, `CSV`, `JSON`, `XML`, `HTML`).
 
 It does not:
 
-- Run local-only desktop tasks through the hosted server.
-- Create fully custom scraping tasks.
-- Create or edit custom task configuration details such as custom fields, pagination rules, loop logic, browser workflow, or extraction steps.
-- Upload private templates.
-- Provide billing or account administration tools.
-- Schedule recurring runs by itself.
+- Run local-only Desktop templates (`executionMode: ["Local"]`) or legacy Browser Use tasks.
+- Edit step-by-step Octoparse Desktop (`Xoml`) visual workflow actions directly.
+- Delete tasks, manage task groups, or modify account billing and plan settings.
 
-## Common Limits
+Any Octoparse account can connect, Free included:
 
-- Some templates are local-only and must be run in the Octoparse desktop app.
-- Cloud execution depends on account permissions, available credits or quota, target-site availability, and template support.
-- Long-running tasks may need follow-up calls. If data is still collecting or exporting, wait and call `export_data` again.
-- Tool availability can be narrowed with `includeTools` or `excludeTools` URL parameters. See [Overview](docs/Overview.md).
+- **Free ($0):** 2,000 monthly rows (100 rows per run) across templates, Cloud Agent, MCP, and API v2, plus a one-time Cloud Agent trial allowance.
+- **Basic ($19/month):** 10,000 monthly rows with no per-run cap.
+- **Standard ($69/month, billed annually) and above:** Unlimited monthly rows and scheduled cloud runs.
 
-## Security
+See [octoparse.com/pricing](https://www.octoparse.com/pricing) and [Credits and plans](https://docs.octoparse.com/en/ai-assistant/credits-and-plans).
 
-- Keep API keys and OAuth tokens out of Git, logs, screenshots, and public issues.
-- Use OAuth when possible for interactive clients.
-- Use `x-api-key` only with clients that store headers securely.
-- Report vulnerabilities privately. See [Security](SECURITY.md).
+## Documentation and links
 
-## Documentation
+- **[Octoparse MCP Docs](https://docs.octoparse.com/en/mcp):** Authoritative setup, tool reference, rate limits, and troubleshooting.
+- **[Octoparse Agent Skills](https://github.com/octoparse/agent-skills):** Official skill pack (`npx skills add octoparse/agent-skills`).
+- **[Octoparse API v2 Docs](https://docs.octoparse.com/en/api-reference/v2):** Direct REST API reference.
+- **[Help Center](https://helpcenter.octoparse.com)** & **[Support](mailto:support@octoparse.com)**
 
-- [Overview](docs/Overview.md)
-- [Configuration](docs/Configuration.md)
-- [Tools](docs/Tools.md)
-- [Troubleshooting](docs/Troubleshooting.md)
-- [Octoparse API Docs](https://openapi.octoparse.com/en-US)
-- [Help Center](https://helpcenter.octoparse.com)
-- [Available on Smithery](https://smithery.ai/servers/octoparse/octoparse-mcp-server)
+## Local reference source
 
-## Development
+The TypeScript source under `src/` in this repository is an earlier reference implementation snapshot. For production use, connect to the hosted server at `https://mcp.octoparse.com` (documented at [docs.octoparse.com/en/mcp](https://docs.octoparse.com/en/mcp)).
 
 ```bash
 npm install
@@ -164,12 +166,9 @@ npm run build
 npm test
 ```
 
-For local environment variables, copy `.env.example` to `.env` and fill only values needed for your environment. Never commit `.env`.
+For local environment variables, copy `.env.example` to `.env` and never commit `.env`.
 
-## Contributing
+## Security and license
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening issues or pull requests.
-
-## License
-
-MIT. See [LICENSE.md](LICENSE.md).
+- Report vulnerabilities privately. See [SECURITY.md](SECURITY.md).
+- MIT License. See [LICENSE.md](LICENSE.md).

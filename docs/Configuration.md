@@ -1,5 +1,7 @@
 # Configuration
 
+> **Note:** For the current hosted Octoparse MCP Server (`https://mcp.octoparse.com`, 17 tools, OAuth 2.1 or `Authorization: Bearer YOUR_API_KEY` header), see the official documentation at [docs.octoparse.com/en/mcp](https://docs.octoparse.com/en/mcp). The notes below belong to an earlier reference snapshot in `src/` (which used `x-api-key`).
+
 Use the hosted Streamable HTTP endpoint:
 
 ```text

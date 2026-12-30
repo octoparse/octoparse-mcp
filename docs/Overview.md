@@ -1,5 +1,7 @@
 # Octoparse MCP Server Overview
 
+> **Note:** For the current hosted Octoparse MCP Server (`https://mcp.octoparse.com`, 17 tools including Templates, Cloud Agent Quick Run and Build & Run, task scheduling, diagnostics, and 5-format exports), see [docs.octoparse.com/en/mcp](https://docs.octoparse.com/en/mcp). This file describes an earlier reference snapshot in `src/`.
+
 Octoparse MCP Server exposes Octoparse cloud extraction workflows to MCP-compatible AI clients. It is designed for users who want an assistant or agent to find a suitable Octoparse template, run a cloud task, and return structured results.
 
 The core workflow is:

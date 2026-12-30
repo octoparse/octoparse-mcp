@@ -1,5 +1,7 @@
 # Tools
 
+> **Note:** The hosted server at `https://mcp.octoparse.com` now exposes 17 tools across Templates, Cloud Agent, Tasks & Cloud Runs, and Data Export. See the current tool reference at [docs.octoparse.com/en/mcp](https://docs.octoparse.com/en/mcp). The tool list below reflects an earlier reference snapshot in `src/`.
+
 This page describes the public Octoparse MCP tool surface. Tool names and inputs are intended for MCP clients and AI agents; users usually interact with them through natural language prompts.
 
 ## `search_templates`

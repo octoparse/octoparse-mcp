@@ -1,5 +1,7 @@
 # Troubleshooting
 
+> **Note:** For current hosted MCP troubleshooting (including `Authorization: Bearer YOUR_API_KEY`, OAuth 2.1, `Mcp-Session-Id`, and 300 req/min rate limits), see [docs.octoparse.com/en/mcp](https://docs.octoparse.com/en/mcp). This page reflects an earlier reference snapshot in `src/`.
+
 This page covers common user-facing setup, authentication, task, and export issues.
 
 ## Authentication Fails
